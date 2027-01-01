@@ -1,3 +1,5 @@
+#ifndef TLSF
+#define TLSF
 #include <stdlib.h>
 #include <stdio.h>
 #include <stdint.h>
@@ -31,3 +33,4 @@ void *tlsf_malloc(TLSF_ALLOCATOR* tlsf,int size);
 block_header_t* merge_blocks(TLSF_ALLOCATOR* tlsf,block_header_t* block);
 void tlsf_free(TLSF_ALLOCATOR* tlsf,void* ptr);
 void tlsf_destroy(TLSF_ALLOCATOR* tlsf);
+#endif
