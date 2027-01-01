@@ -1,8 +1,7 @@
 #include "tlsf.h"
 void mapping(int size,unsigned* fl,unsigned* sl){
-    int _log=log2(size);
-    *fl=(_log < TLSF_MAX_FLS) ? _log:TLSF_MAX_FLS-1;
-    *sl=(size-(1<<*fl))*(1LL<<(TLSF_SLI_SHIFT-*fl));
+    *fl=log2(size);
+    *sl=(size-(1<<(*fl)))*(1LL<<(TLSF_SLI_SHIFT-(*fl)));
 }
 int bit_after_position(int n,int position){
     return n&(~((1UL<<(position+1))-1));
@@ -116,7 +115,8 @@ block_header_t* merge_blocks(TLSF_ALLOCATOR* tlsf,block_header_t* block){
     if (next && !next->in_use){
         mapping(block->size,&fl,&sl);
         remove_block(tlsf,block,fl,sl);
-        block->size+=sizeof(block_header_t);
+        tlsf->avail_space-=next->size;
+        block->size+=sizeof(block_header_t)+next_size;
         block->next_free_block=next->next_free_block;
         if (next->next_free_block) next->next_free_block->prev_free_block=block;
         mapping(next->size,&fl,&sl);
